@@ -1,900 +1,511 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Carta de Bar Argentino</title>
-  <style>
-    :root {
-      --bg-outer: #14110f;
-      --cover-bg: #201b18;
-      --cover-border: #b85d19;
-      --cover-gold: #e08a1e;
-      --page-bg: #ffffff;
-      --ink: #1a1715;
-      --muted: #6b6560;
-      --rust: #9e3d14;
-      --rule: #c8c2bc;
-      --nav-link: #4a4540;
-      --nav-active: #9e3d14;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar & Café | Micro-Landing QR de Ejemplo</title>
+    <meta name="description" content="Plantilla de ejemplo estilo Código QR Empresa para Bar, Cafetería y Cervecería.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- QRCode.js para generar el código QR dinámicamente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(224, 138, 30, 0.2);
-    }
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-outer);
-      font-family: Georgia, "Times New Roman", serif;
-      color: var(--ink);
-      touch-action: pan-x pan-y pinch-zoom;
-    }
-
-    .viewer {
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 12px 8px 24px;
-      touch-action: pan-x pan-y pinch-zoom;
-    }
-
-    /* Exact 306 : 544.08 (9:16) PDF sheet proportion */
-    .sheet {
-      display: none;
-      position: relative;
-      width: 100%;
-      max-width: 408px;
-      aspect-ratio: 306 / 544.08;
-      container-type: inline-size;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      touch-action: pan-x pan-y pinch-zoom;
-      overflow: hidden;
-    }
-
-    .sheet.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ================= PAGE 1: TAPA ================= */
-    .sheet--cover {
-      background: var(--cover-bg);
-      color: #ffffff;
-      padding: 3.6cqw;
-    }
-
-    .cover-frame-outer {
-      flex: 1;
-      border: 0.45cqw solid var(--cover-border);
-      padding: 1.4cqw;
-      display: flex;
-    }
-
-    .cover-frame-inner {
-      flex: 1;
-      border: 0.35cqw solid var(--cover-border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6.5cqw 5cqw 5.5cqw;
-      text-align: center;
-    }
-
-    .logo-box {
-      width: 31cqw;
-      height: 31cqw;
-      border: 0.35cqw dashed var(--cover-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cover-gold);
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 3.1cqw;
-      line-height: 1.35;
-      letter-spacing: 0.15cqw;
-    }
-
-    .cover-subtitle {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 3.1cqw;
-      letter-spacing: 0.55cqw;
-      color: var(--cover-gold);
-      margin-top: 3cqw;
-    }
-
-    .cover-diamonds {
-      color: var(--cover-border);
-      font-size: 3.2cqw;
-      letter-spacing: 2.2cqw;
-      margin-top: 2cqw;
-    }
-
-    .cover-brand-wrap {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 2cqw 0;
-    }
-
-    .cover-brand {
-      font-size: 6.2cqw;
-      letter-spacing: 0.4cqw;
-      font-weight: normal;
-      margin: 0;
-      color: #ffffff;
-    }
-
-    .cover-divider {
-      width: 46%;
-      height: 0.3cqw;
-      background: var(--cover-border);
-      margin: 3.8cqw 0 4.2cqw;
-    }
-
-    .cover-carta {
-      font-size: 5.8cqw;
-      font-weight: bold;
-      letter-spacing: 1.4cqw;
-      color: var(--cover-gold);
-      margin: 0 0 6cqw;
-    }
-
-    .cover-nav {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4.4cqw;
-    }
-
-    .cover-nav-btn {
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 4.7cqw;
-      font-weight: bold;
-      letter-spacing: 1.1cqw;
-      padding: 1.2cqw 4cqw;
-      cursor: pointer;
-      text-decoration: none;
-      border-bottom: 0.3cqw solid transparent;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .cover-nav-btn:hover,
-    .cover-nav-btn:focus-visible {
-      color: var(--cover-gold);
-      border-bottom-color: var(--cover-gold);
-      outline: none;
-    }
-
-    .cover-footer {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 2.95cqw;
-      line-height: 1.55;
-      color: #c7c0b8;
-    }
-
-    /* ================= PAGES 2-6: INTERIOR ================= */
-    .sheet--menu {
-      background: var(--page-bg);
-      padding: 5.5cqw 5cqw 3.8cqw;
-      justify-content: space-between;
-    }
-
-    .menu-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .page-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      border-bottom: 0.45cqw solid var(--rust);
-      padding-bottom: 1.3cqw;
-      margin-bottom: 2.4cqw;
-    }
-
-    .page-title {
-      font-size: 5.2cqw;
-      font-weight: bold;
-      margin: 0;
-      color: #000000;
-      letter-spacing: 0.1cqw;
-    }
-
-    .page-bar-name {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 2.9cqw;
-      font-weight: bold;
-      color: var(--rust);
-      letter-spacing: 0.1cqw;
-    }
-
-    .subpage-tabs {
-      display: flex;
-      gap: 2cqw;
-      margin-bottom: 2.2cqw;
-    }
-
-    .subpage-tab {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 2.7cqw;
-      font-weight: bold;
-      padding: 1cqw 2.4cqw;
-      border: 0.3cqw solid var(--rust);
-      border-radius: 1cqw;
-      background: #ffffff;
-      color: var(--rust);
-      cursor: pointer;
-    }
-
-    .subpage-tab.is-active {
-      background: var(--rust);
-      color: #ffffff;
-    }
-
-    .section {
-      margin-bottom: 3.4cqw;
-    }
-
-    .section--tight {
-      margin-bottom: 2.4cqw;
-    }
-
-    .section-title {
-      font-size: 3.5cqw;
-      font-weight: bold;
-      color: var(--rust);
-      margin: 0 0 1cqw;
-      letter-spacing: 0.1cqw;
-    }
-
-    table.menu-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    table.menu-table thead th {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 2.85cqw;
-      font-weight: bold;
-      color: var(--muted);
-      text-align: left;
-      padding: 1.1cqw 0.4cqw;
-      border-top: 0.25cqw solid var(--rule);
-      border-bottom: 0.25cqw solid var(--rule);
-    }
-
-    table.menu-table thead th.col-price {
-      text-align: right;
-      width: 21%;
-    }
-
-    table.menu-table tbody td {
-      padding: 1.25cqw 0.4cqw;
-      border-bottom: 0.2cqw solid #dcd7d2;
-      vertical-align: middle;
-    }
-
-    table.menu-table.compact tbody td {
-      padding: 1.05cqw 0.4cqw;
-    }
-
-    .item-name {
-      font-size: 3.15cqw;
-      font-weight: bold;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-
-    .item-desc {
-      font-size: 2.75cqw;
-      font-weight: normal;
-      color: #7c756e;
-      line-height: 1.28;
-      margin-top: 0.35cqw;
-    }
-
-    .price-cell {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 3.15cqw;
-      font-weight: bold;
-      color: var(--rust);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    /* Bottom Navigation Footer (matches PDF pages 2-6) */
-    .bottom-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.8cqw 1cqw 0.5cqw;
-      border-top: 0.2cqw solid #ece8e4;
-    }
-
-    .bottom-nav-link {
-      background: transparent;
-      border: none;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 2.95cqw;
-      font-weight: bold;
-      color: var(--nav-link);
-      cursor: pointer;
-      padding: 1cqw 1.2cqw;
-      letter-spacing: 0.15cqw;
-    }
-
-    .bottom-nav-link.is-current {
-      color: var(--nav-active);
-      text-decoration: underline;
-      text-underline-offset: 0.8cqw;
-    }
-
-    .bottom-nav-link:hover,
-    .bottom-nav-link:focus-visible {
-      color: var(--nav-active);
-      outline: none;
-    }
-
-    .page-indicator {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 11px;
-      color: #9e958d;
-      margin-top: 10px;
-      letter-spacing: 0.4px;
-      user-select: none;
-    }
-  </style>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0a09;
+        }
+        /* Contenedor auto-ajustable 9:16 móvil */
+        .mobile-shell {
+            width: 100%;
+            min-height: 100dvh;
+            background-color: #fafaf9;
+        }
+        @media (min-width: 480px) {
+            .mobile-shell {
+                max-width: 430px;
+                min-height: min(92dvh, 880px);
+                aspect-ratio: 9 / 16;
+                border-radius: 2.25rem;
+                box-shadow: 0 25px 60px -15px rgba(217, 119, 6, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12);
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            /* Scrollbar discreta dentro del marco 9:16 en escritorio */
+            .mobile-shell::-webkit-scrollbar {
+                width: 4px;
+            }
+            .mobile-shell::-webkit-scrollbar-thumb {
+                background: rgba(168, 162, 158, 0.45);
+                border-radius: 9999px;
+            }
+        }
+        /* Patrón cálido nocturno para el encabezado del Bar */
+        .bar-pattern {
+            background-color: #1c1917;
+            background-image: radial-gradient(#292524 1px, transparent 1px), radial-gradient(#d97706 0.6px, #1c1917 0.6px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+    </style>
 </head>
-<body>
-  <main class="viewer">
+<body class="text-stone-800 antialiased selection:bg-amber-500 selection:text-white flex items-center justify-center sm:py-4">
 
-    <!-- HOJA 1: TAPA -->
-    <section id="hoja-1" class="sheet sheet--cover active" aria-label="Tapa">
-      <div class="cover-frame-outer">
-        <div class="cover-frame-inner">
-          <div style="display:flex; flex-direction:column; align-items:center;">
-            <div class="logo-box">[ESPACIO<br />PARA LOGO]</div>
-            <div class="cover-subtitle">BAR &amp; COCINA TRADICIONAL</div>
-            <div class="cover-diamonds">♦ ♦ ♦</div>
-          </div>
+    <!-- Contenedor Principal estilo Micro-Landing de QR (Vista 9:16 auto-ajustable) -->
+    <div class="mobile-shell flex flex-col items-center pb-8 relative">
+        
+        <!-- HERO / ENCABEZADO -->
+        <header class="w-full bar-pattern text-white pt-8 pb-20 px-4 relative overflow-hidden shrink-0">
+            <!-- Resplandor cálido decorativo -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-          <div class="cover-brand-wrap">
-            <h1 class="cover-brand">[NOMBRE DEL BAR]</h1>
-            <div class="cover-divider"></div>
-            <div class="cover-carta">CARTA</div>
-            <nav class="cover-nav" aria-label="Navegación principal">
-              <button type="button" class="cover-nav-btn" data-go="2">BEBIDAS</button>
-              <button type="button" class="cover-nav-btn" data-go="4">COMIDAS</button>
-              <button type="button" class="cover-nav-btn" data-go="5">COMBOS</button>
-              <button type="button" class="cover-nav-btn" data-go="6">OTROS</button>
-            </nav>
-          </div>
+            <div class="w-full mx-auto flex flex-col items-center text-center relative z-10">
+                <!-- Badge de Estado en Vivo -->
+                <div id="status-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-stone-800/90 border border-stone-700 text-stone-200 mb-4 shadow-sm">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                    <span id="status-text">Verificando horario...</span>
+                </div>
 
-          <div class="cover-footer">
-            [Dirección del Local · Ciudad]<br />
-            [Horarios de Atención · Reservas / Redes<br />
-            Sociales]
-          </div>
-        </div>
-      </div>
-    </section>
+                <!-- Contenedor Destacado de Ejemplo con la palabra "LOGO" -->
+                <div class="w-full max-w-[260px] bg-white/95 backdrop-blur-md px-6 py-4 rounded-2xl shadow-xl shadow-stone-950/50 border-2 border-dashed border-amber-400/80 mb-3.5 flex flex-col items-center justify-center">
+                    <span class="text-3xl sm:text-4xl font-black tracking-[0.22em] text-stone-900 select-none pl-[0.22em]">LOGO</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-amber-700 mt-0.5">Espacio para tu marca</span>
+                </div>
 
-    <!-- HOJA 2: BEBIDAS CON ALCOHOL -->
-    <section id="hoja-2" class="sheet sheet--menu" aria-label="Bebidas con Alcohol">
-      <div class="menu-content">
-        <header class="page-header">
-          <h2 class="page-title">BEBIDAS con Alcohol</h2>
-          <span class="page-bar-name">[NOMBRE DEL BAR]</span>
+                <p id="display-tagline" class="text-xs sm:text-sm text-amber-200/90 max-w-xs font-medium leading-snug">
+                    Cafetería de Especialidad, Coctelería y Cocina de Autor
+                </p>
+                <a href="javascript:void(0)" onclick="handleExampleAction('Ubicación en Google Maps')" class="inline-flex items-center gap-1.5 text-[11px] text-stone-300 hover:text-white mt-2 bg-stone-800/80 px-3 py-1 rounded-full border border-stone-700/80 transition-colors">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                    <span id="display-address">Av. Principal 1234, Centro (Ejemplo)</span>
+                </a>
+            </div>
         </header>
 
-        <div class="subpage-tabs" aria-label="Secciones de bebidas">
-          <button type="button" class="subpage-tab is-active" data-go="2">Bebidas Con Alcohol</button>
-          <button type="button" class="subpage-tab" data-go="3">Bebidas Sin Alcohol</button>
+        <!-- CONTENIDO PRINCIPAL (Superpuesto suavemente al header) -->
+        <main class="w-full px-4 -mt-12 relative z-20 space-y-3.5 flex-1">
+
+            <!-- TARJETA 1: Acciones Principales (Ver el Menú + Botones de Ejemplo sin enlaces reales) -->
+            <section class="glass-card rounded-3xl p-4 shadow-xl shadow-stone-900/10 border border-stone-200/80 space-y-3">
+                <!-- Botón Principal: Ver el Menú (enlaza directamente a carta.html en el mismo repositorio) -->
+                <a href="carta.html" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.98] text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                    <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+                    <span class="text-sm sm:text-base">Ver el Menú</span>
+                </a>
+
+                <!-- Fila Llamar + WhatsApp a modo de ejemplo (sin redirección real) -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <a href="javascript:void(0)" onclick="handleExampleAction('Llamada telefónica / Reservas')" class="flex items-center justify-center gap-2 bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white py-3.5 px-4 rounded-2xl shadow-md transition-all">
+                        <i data-lucide="phone" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span class="text-sm font-bold tracking-tight">Llamar</span>
+                    </a>
+
+                    <a href="javascript:void(0)" onclick="handleExampleAction('Chat de WhatsApp / Pedidos')" class="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] active:scale-[0.98] text-white py-3.5 px-4 rounded-2xl shadow-md shadow-emerald-600/20 transition-all">
+                        <!-- Ícono Oficial WhatsApp -->
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none">
+                            <path fill="#FFFFFF" d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.458 1.71 6.398L3.1 29l6.774-1.776A12.74 12.74 0 0 0 16.004 28.8c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.8-12.8-12.8Zm0 23.436a10.59 10.59 0 0 1-5.402-1.48l-.388-.23-4.02 1.054 1.074-3.918-.252-.402a10.576 10.576 0 0 1-1.622-5.66c0-5.864 4.77-10.636 10.636-10.636 2.84 0 5.51 1.108 7.518 3.118a10.566 10.566 0 0 1 3.118 7.518c0 5.866-4.772 10.636-10.662 10.636Zm5.834-7.968c-.32-.16-1.892-.934-2.186-1.04-.292-.106-.506-.16-.72.16-.212.32-.826 1.04-1.012 1.254-.186.212-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.372.48-.56.16-.186.212-.32.32-.532.106-.214.052-.4-.028-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.292.32-1.12 1.094-1.12 2.668s1.146 3.094 1.306 3.308c.16.212 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.614-.092 1.892-.774 2.16-1.52.266-.748.266-1.388.186-1.52-.08-.134-.292-.214-.612-.374Z"/>
+                        </svg>
+                        <span class="text-sm font-bold tracking-tight">WhatsApp</span>
+                    </a>
+                </div>
+
+                <!-- Barra de Accesos Directos de Ejemplo: Cómo llegar, Instagram, Facebook -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <a href="javascript:void(0)" onclick="handleExampleAction('Cómo llegar (Google Maps)')" class="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-stone-50 hover:bg-red-50/70 active:scale-[0.97] border border-stone-200/80 transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-stone-100 flex items-center justify-center shadow-sm">
+                            <!-- Símbolo Oficial Rojo y Blanco de Google Maps -->
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z" fill="#EA4335"/>
+                                <circle cx="12" cy="9" r="2.7" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <span class="text-[11px] font-bold text-stone-700">Cómo llegar</span>
+                    </a>
+
+                    <a href="javascript:void(0)" onclick="handleExampleAction('Perfil de Instagram del Bar')" class="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-stone-50 hover:bg-pink-50/70 active:scale-[0.97] border border-stone-200/80 transition-all group">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm overflow-hidden">
+                            <!-- Ícono Oficial Instagram -->
+                            <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <radialGradient id="ig-grad" cx="19.38" cy="42.035" r="44.899" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0" stop-color="#fd5"/>
+                                        <stop offset="0.328" stop-color="#ff543f"/>
+                                        <stop offset="0.348" stop-color="#fc5245"/>
+                                        <stop offset="0.504" stop-color="#e64771"/>
+                                        <stop offset="0.643" stop-color="#d53e91"/>
+                                        <stop offset="0.761" stop-color="#cc39a4"/>
+                                        <stop offset="0.841" stop-color="#c837ab"/>
+                                    </radialGradient>
+                                    <radialGradient id="ig-grad-2" cx="11.786" cy="5.54" r="29.813" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0" stop-color="#4168c9"/>
+                                        <stop offset="0.999" stop-color="#4168c9" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+                                <rect width="48" height="48" rx="12" fill="url(#ig-grad)"/>
+                                <rect width="48" height="48" rx="12" fill="url(#ig-grad-2)"/>
+                                <path d="M24 14.2c3.2 0 3.58.01 4.84.07 1.17.05 1.8.25 2.22.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.05.41 2.22.06 1.26.07 1.64.07 4.84s-.01 3.58-.07 4.84c-.05 1.17-.25 1.8-.41 2.22-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.05.36-2.22.41-1.26.06-1.64.07-4.84.07s-3.58-.01-4.84-.07c-1.17-.05-1.8-.25-2.22-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.05-.41-2.22-.06-1.26-.07-1.64-.07-4.84s.01-3.58.07-4.84c.05-1.17.25-1.8.41-2.22.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.36 2.22-.41 1.26-.06 1.64-.07 4.84-.07ZM24 12c-3.26 0-3.67.01-4.95.07-1.28.06-2.15.26-2.91.56-.79.31-1.46.72-2.12 1.38a5.88 5.88 0 0 0-1.38 2.12c-.3.76-.5 1.63-.56 2.91C12.01 20.33 12 20.74 12 24s.01 3.67.07 4.95c.06 1.28.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.07 2.12 1.38.76.3 1.63.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.28-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.12-1.38 5.88 5.88 0 0 0 1.38-2.12c.3-.76.5-1.63.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.28-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.12 5.88 5.88 0 0 0-2.12-1.38c-.76-.3-1.63-.5-2.91-.56C27.67 12.01 27.26 12 24 12Z" fill="#FFFFFF"/>
+                                <path d="M24 17.84A6.16 6.16 0 1 0 30.16 24 6.16 6.16 0 0 0 24 17.84Zm0 10.16A4 4 0 1 1 28 24a4 4 0 0 1-4 4Z" fill="#FFFFFF"/>
+                                <circle cx="30.41" cy="17.59" r="1.44" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <span class="text-[11px] font-bold text-stone-700">Instagram</span>
+                    </a>
+
+                    <a href="javascript:void(0)" onclick="handleExampleAction('Página de Facebook del Bar')" class="flex flex-col items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-stone-50 hover:bg-blue-50/70 active:scale-[0.97] border border-stone-200/80 transition-all group">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden">
+                            <!-- Ícono Oficial Facebook -->
+                            <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none">
+                                <circle cx="24" cy="24" r="24" fill="#1877F2"/>
+                                <path d="M33.34 30.94 34.4 24h-6.66v-4.5c0-1.9.93-3.75 3.91-3.75h3.03v-5.91S31.93 9.37 29.3 9.37c-5.49 0-9.08 3.33-9.08 9.35V24h-6.1v6.94h6.1V47.7c1.22.19 2.48.3 3.78.3s2.56-.11 3.78-.3V30.94h5.56Z" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <span class="text-[11px] font-bold text-stone-700">Facebook</span>
+                    </a>
+                </div>
+
+                <!-- Botón Destacado de Ejemplo: Dejanos tu reseña -->
+                <a href="javascript:void(0)" onclick="handleExampleAction('Opiniones / Reseña en Google')" class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 hover:from-amber-100 hover:to-yellow-100 active:scale-[0.99] border border-amber-300/80 shadow-sm transition-all group">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-amber-200 flex items-center justify-center shadow-xs shrink-0">
+                            <!-- Ícono Google G multicolor -->
+                            <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs font-extrabold text-stone-900">Dejanos tu reseña</p>
+                            <div class="flex items-center gap-0.5 text-amber-500 mt-0.5">
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                <span class="text-[10px] font-semibold text-stone-500 ml-1">Calificá tu experiencia</span>
+                            </div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-amber-700 group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+                </a>
+            </section>
+
+            <!-- TARJETA 2: Horarios del Bar -->
+            <section class="bg-white rounded-3xl p-5 shadow-md shadow-stone-900/5 border border-stone-200/80">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-base font-bold text-stone-900">Horarios del Bar</h2>
+                    </div>
+                    <span class="text-[11px] font-medium text-stone-400">Hora local</span>
+                </div>
+
+                <div class="divide-y divide-stone-100 text-xs sm:text-sm">
+                    <div class="py-2 flex items-center justify-between">
+                        <span class="font-semibold text-stone-700">Martes a Jueves</span>
+                        <span class="font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/70">18:00 a 01:00 hs</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between">
+                        <span class="font-semibold text-stone-700">Viernes y Sábados</span>
+                        <span class="font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/70">18:00 a 03:00 hs</span>
+                    </div>
+                    <div class="py-2 flex items-center justify-between">
+                        <span class="font-medium text-stone-500">Domingos y Lunes</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">Cerrado</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TARJETA 3: Propuesta Gastronómica / Nuestros Servicios -->
+            <section class="bg-white rounded-3xl p-5 shadow-md shadow-stone-900/5 border border-stone-200/80">
+                <div class="flex items-center gap-2 mb-3.5">
+                    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-base font-bold text-stone-900">Nuestros Servicios</h2>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    <!-- Servicio 1 -->
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl bg-stone-50/90 border border-stone-100">
+                        <div class="w-9 h-9 rounded-xl bg-white text-amber-600 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="coffee" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-stone-800">Cafetería y Cafés de Especialidad</h3>
+                            <p class="text-[11px] text-stone-500 mt-0.5 leading-snug">Granos seleccionados, arte latte, pastelería artesanal y opciones para merendar.</p>
+                        </div>
+                    </div>
+
+                    <!-- Servicio 2 -->
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl bg-stone-50/90 border border-stone-100">
+                        <div class="w-9 h-9 rounded-xl bg-white text-amber-600 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="wine" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-stone-800">Tragos de Autor y Cervezas Artesanales</h3>
+                            <p class="text-[11px] text-stone-500 mt-0.5 leading-snug">Coctelería clásica y de la casa, gin tonics tirados y canillas de cerveza artesanal.</p>
+                        </div>
+                    </div>
+
+                    <!-- Servicio 3 -->
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl bg-stone-50/90 border border-stone-100">
+                        <div class="w-9 h-9 rounded-xl bg-white text-amber-600 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="utensils" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-stone-800">Tapas, Picadas y Cocina Casera</h3>
+                            <p class="text-[11px] text-stone-500 mt-0.5 leading-snug">Tablas para compartir, hamburguesas gourmet, pizzas y opciones vegetarianas.</p>
+                        </div>
+                    </div>
+
+                    <!-- Servicio 4 -->
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl bg-stone-50/90 border border-stone-100">
+                        <div class="w-9 h-9 rounded-xl bg-white text-amber-600 shadow-xs flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="music" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-stone-800">Happy Hour y Eventos</h3>
+                            <p class="text-[11px] text-stone-500 mt-0.5 leading-snug">2x1 en tragos seleccionados de 18 a 21 hs, música en vivo y reservas para cumpleaños.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- PIE DE PÁGINA DISCRETO Y PANEL GENERADOR QR DE EJEMPLO -->
+        <footer class="w-full px-4 mt-6 text-center space-y-3 shrink-0">
+            <p class="text-[11px] text-stone-400">
+                &copy; <span id="current-year"></span> Modelo QR Empresas &bull; Plantilla de Ejemplo para Bar
+            </p>
+            
+            <div>
+                <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-stone-50 text-stone-600 border border-stone-300 shadow-xs text-[11px] font-semibold transition-all cursor-pointer">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>Personalizar y Generar QR de Ejemplo</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN PARA BOTONES DE EJEMPLO -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl border border-stone-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-2 max-w-[90vw] text-center">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toast-message">Botón de ejemplo</span>
+    </div>
+
+    <!-- MODAL DE CONFIGURACIÓN Y GENERADOR DE QR -->
+    <div id="config-modal" class="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-8">
+            <div class="bg-stone-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-bold text-sm">Configuración y Generador QR (Bar)</h3>
+                </div>
+                <button onclick="closeConfigModal()" class="text-stone-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto text-sm">
+                <p class="text-xs bg-amber-50 text-amber-900 p-3 rounded-xl border border-amber-200/80 leading-relaxed">
+                    Probá personalizar la bajada, la dirección o generar un código QR de muestra para imprimir en las mesas del bar.
+                </p>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">URL de destino para el QR de ejemplo</label>
+                    <input type="url" id="input-qr-url" value="https://bestprintsf-bar.github.io/Prueba-Bar/" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Bajada / Eslogan del Bar</label>
+                    <input type="text" id="input-tagline" value="Cafetería de Especialidad, Coctelería y Cocina de Autor" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Dirección de ejemplo</label>
+                    <input type="text" id="input-address" value="Av. Principal 1234, Centro (Ejemplo)" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-xs">
+                </div>
+
+                <!-- Vista Previa del Código QR Generado -->
+                <div class="pt-3 border-t border-stone-100 flex flex-col items-center">
+                    <span class="text-xs font-bold text-stone-700 mb-2">Código QR de Muestra</span>
+                    <div id="qrcode-container" class="p-3 bg-white border-2 border-stone-200 rounded-2xl shadow-inner"></div>
+                    <button onclick="downloadQRImage()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Descargar Imagen QR (.PNG)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-stone-50 px-5 py-3.5 flex items-center justify-end gap-2.5 border-t border-stone-200">
+                <button onclick="closeConfigModal()" class="px-3.5 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold text-xs transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button onclick="applyConfig()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-md transition-colors cursor-pointer">
+                    Aplicar Cambios
+                </button>
+            </div>
         </div>
+    </div>
 
-        <div class="section section--tight">
-          <h3 class="section-title">CERVEZAS</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>VARIEDAD</th>
-                <th class="col-price">LISO</th>
-                <th class="col-price">LITRO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Santa Fe</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Santa Fe Pilsen</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Schneider</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial Amber Lager</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial Golden</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial APA</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial IPA</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Heineken</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Miller</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <script>
+        // Estado de ejemplo para la plantilla de Bar
+        const barDemoData = {
+            tagline: "Cafetería de Especialidad, Coctelería y Cocina de Autor",
+            address: "Av. Principal 1234, Centro (Ejemplo)",
+            qrTargetUrl: "https://bestprintsf-bar.github.io/Prueba-Bar/"
+        };
 
-        <div class="section section--tight">
-          <h3 class="section-title">TRAGOS CLÁSICOS Y APERITIVOS</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>TRAGO</th>
-                <th class="col-price">1 VASO</th>
-                <th class="col-price">2 VASOS</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Fernet con Cola</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Vermú con Soda ( Rosso o Bianco )</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Gancia Batido</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Campari con Naranja / Gin Tonic</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Mojito</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Negroni</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Daiquiri</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Caipirinha</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Aperol Spritz</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Caipirinha</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Navegación de páginas">
-        <button type="button" class="bottom-nav-link" data-go="1">TAPA</button>
-        <button type="button" class="bottom-nav-link is-current" data-go="2">BEBIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="4">COMIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="5">COMBOS</button>
-        <button type="button" class="bottom-nav-link" data-go="6">OTROS</button>
-      </nav>
-    </section>
-
-    <!-- HOJA 3: BEBIDAS SIN ALCOHOL -->
-    <section id="hoja-3" class="sheet sheet--menu" aria-label="Bebidas sin Alcohol">
-      <div class="menu-content">
-        <header class="page-header">
-          <h2 class="page-title">BEBIDAS sin Alcohol</h2>
-          <span class="page-bar-name">[NOMBRE DEL BAR]</span>
-        </header>
-
-        <div class="subpage-tabs" aria-label="Secciones de bebidas">
-          <button type="button" class="subpage-tab" data-go="2">Bebidas Con Alcohol</button>
-          <button type="button" class="subpage-tab is-active" data-go="3">Bebidas Sin Alcohol</button>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">CERVEZAS</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>VARIEDAD</th>
-                <th class="col-price">LISO</th>
-                <th class="col-price">LITRO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Heineken 0.0%</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial Golden 0.0%</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Imperial Roja 0.0%</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">GASEOSAS</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th></th>
-                <th class="col-price">LATA</th>
-                <th class="col-price">LITRO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Coca-Cola ( Original )</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Coca-Cola ( Light )</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Coca-Cola ( Zero )</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Sprite</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Schweppes</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Paso de los Toros</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Fanta</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Sprite</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">TRAGOS CLÁSICOS</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>TRAGO</th>
-                <th class="col-price">VASO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Daiquiri</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Mojito</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Shirley Temple</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Yerba Mate, Pomelo y Jengibre</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Schweppes</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Paso de los Toros</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Navegación de páginas">
-        <button type="button" class="bottom-nav-link" data-go="1">TAPA</button>
-        <button type="button" class="bottom-nav-link is-current" data-go="2">BEBIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="4">COMIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="5">COMBOS</button>
-        <button type="button" class="bottom-nav-link" data-go="6">OTROS</button>
-      </nav>
-    </section>
-
-    <!-- HOJA 4: COMIDAS -->
-    <section id="hoja-4" class="sheet sheet--menu" aria-label="Comidas">
-      <div class="menu-content">
-        <header class="page-header">
-          <h2 class="page-title">COMIDAS</h2>
-          <span class="page-bar-name">[NOMBRE DEL BAR]</span>
-        </header>
-
-        <div class="section section--tight">
-          <h3 class="section-title">MINUTAS Y SÁNDWICHES</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>PLATO</th>
-                <th class="col-price"></th>
-                <th class="col-price">PRECIO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Milanesa Clásica</td><td class="price-cell"></td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Milanesa a la Napolitna</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Lomito Completo con Papas</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Sándwich de Milanesa Completo</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Hamburguesa de la Casa</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Choripán Criollo</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Porción de Papas Fritas</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">SÁNDWICHES DE MIGA</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>PLATO</th>
-                <th class="col-price">PRECIO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Carlitos</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Tostado</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Mixtos</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Triples de Jamón y Queso</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">PIZZAS A LA PIEDRA</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>VARIEDAD</th>
-                <th class="col-price">MEDIA</th>
-                <th class="col-price">ENTERA</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="item-name">Muzzarella</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Muzzarella con Anchoas</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Especial</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Calabresa</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Napolitana</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-              <tr><td class="item-name">Fugazzeta</td><td class="price-cell">$ [Precio]</td><td class="price-cell">$ [Precio]</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Navegación de páginas">
-        <button type="button" class="bottom-nav-link" data-go="1">TAPA</button>
-        <button type="button" class="bottom-nav-link" data-go="2">BEBIDAS</button>
-        <button type="button" class="bottom-nav-link is-current" data-go="4">COMIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="5">COMBOS</button>
-        <button type="button" class="bottom-nav-link" data-go="6">OTROS</button>
-      </nav>
-    </section>
-
-    <!-- HOJA 5: COMBOS -->
-    <section id="hoja-5" class="sheet sheet--menu" aria-label="Combos">
-      <div class="menu-content">
-        <header class="page-header">
-          <h2 class="page-title">COMBOS</h2>
-          <span class="page-bar-name">[NOMBRE DEL BAR]</span>
-        </header>
-
-        <div class="section section--tight">
-          <h3 class="section-title">COMBOS INDIVIDUALES</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>DETALLE</th>
-                <th class="col-price">PRECIO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Burger &amp; Pinta</div>
-                  <div class="item-desc">1 Hamburguesa de la Casa con papas fritas + 1 Pinta de cerveza tirada a elección (o gaseosa).</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Lomito Completo</div>
-                  <div class="item-desc">1 Lomito Completo con guarnición de papas + 1 Pinta de cerveza o bebida sin alcohol.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Milanesa</div>
-                  <div class="item-desc">1 Milanesa Clásica (ternera o pollo) con papas o ensalada + 1 Gaseosa.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Choripán &amp; Vermú</div>
-                  <div class="item-desc">1 Choripán Criollo con chimichurri + 1 Vaso de Vermú Rosso o Bianco con soda.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section section--tight">
-          <h3 class="section-title">COMBOS PARA COMPARTIR (2 A 4 PERSONAS)</h3>
-          <table class="menu-table compact">
-            <thead>
-              <tr>
-                <th>DETALLE</th>
-                <th class="col-price">PRECIO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Birrero ( Para 2 Personas )</div>
-                  <div class="item-desc">1 Porción de papas con cheddar, panceta y verdeo + 1 Porción de bastones de muzzarella + 2 Lisos a elección.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Vermutero ( Para 2 Personas )</div>
-                  <div class="item-desc">4 Empanadas criollas a elección + 1 Porción de papas clásicas + 2 Vasos de Vermú con soda.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Pizza &amp; Birra ( Para 3 a 4 Personas )</div>
-                  <div class="item-desc">1 Pizza grande (Muzzarella o Napolitana) + 1 Cerveza de litro o 4 Lisos.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Picada Criolla ( Para 2 Personas )</div>
-                  <div class="item-desc">1 Tabla de Picada Criolla clásica + 1 Jarra de Fernet con Cola (1 litro).</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Combo Picada de Campo ( Para 4 Personas)</div>
-                  <div class="item-desc">1 Tabla de Picada de Campo + 2 Cervezas de litro u 8 Lisos.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Navegación de páginas">
-        <button type="button" class="bottom-nav-link" data-go="1">TAPA</button>
-        <button type="button" class="bottom-nav-link" data-go="2">BEBIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="4">COMIDAS</button>
-        <button type="button" class="bottom-nav-link is-current" data-go="5">COMBOS</button>
-        <button type="button" class="bottom-nav-link" data-go="6">OTROS</button>
-      </nav>
-    </section>
-
-    <!-- HOJA 6: OTROS -->
-    <section id="hoja-6" class="sheet sheet--menu" aria-label="Otros">
-      <div class="menu-content">
-        <header class="page-header">
-          <h2 class="page-title">OTROS</h2>
-          <span class="page-bar-name">[NOMBRE DEL BAR]</span>
-        </header>
-
-        <div class="section">
-          <h3 class="section-title">TABLAS Y PICADAS TRADICIONALES</h3>
-          <table class="menu-table">
-            <thead>
-              <tr>
-                <th>VARIEDAD</th>
-                <th class="col-price">2 PERS.</th>
-                <th class="col-price">4 PERS.</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="item-name">Picada Criolla Clásica</div>
-                  <div class="item-desc">Jamón crudo, salame quintero, queso tybo, pategrás, aceitunas verdes y negras, maní tostado y pan casero.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Picada de Campo</div>
-                  <div class="item-desc">Bondiola, longaniza calabresa, queso azul, gruyere, berenjenas al escabeche y pan de campo.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Tabla Caliente de Bar</div>
-                  <div class="item-desc">Milanesitas de ternera o pollo, bastones de muzzarella, papas fritas y dips caseros.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Picada Criolla Clásica</div>
-                  <div class="item-desc">Jamón crudo, salame quintero, queso tybo, pategrás, aceitunas verdes y negras, maní tostado y pan casero</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section">
-          <h3 class="section-title">CAFETERÍA Y MERIENDA</h3>
-          <table class="menu-table">
-            <thead>
-              <tr>
-                <th>INFUSIÓN / PANADERÍA</th>
-                <th class="col-price">PRECIO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="item-name">Café Espresso / Jarrito / Cortado</div>
-                  <div class="item-desc">Servido con vaso de soda y petit four.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Café con Leche / Lágrima / Submarino</div>
-                  <div class="item-desc">Taza grande clásica de bar o leche caliente con barra de chocolate amargo.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Promoción Café con Leche + 2 Medialunas</div>
-                  <div class="item-desc">Medialunas de manteca o de grasa recién horneadas.</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="item-name">Café Solo o con Leche + 1 Tostado o Carlitos</div>
-                </td>
-                <td class="price-cell">$ [Precio]</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Navegación de páginas">
-        <button type="button" class="bottom-nav-link" data-go="1">TAPA</button>
-        <button type="button" class="bottom-nav-link" data-go="2">BEBIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="4">COMIDAS</button>
-        <button type="button" class="bottom-nav-link" data-go="5">COMBOS</button>
-        <button type="button" class="bottom-nav-link is-current" data-go="6">OTROS</button>
-      </nav>
-    </section>
-
-    <div id="pageIndicator" class="page-indicator" aria-live="polite">Hoja 1 de 6 · Tapa</div>
-  </main>
-
-  <script>
-    (function () {
-      const titles = {
-        1: "Hoja 1 de 6 · Tapa",
-        2: "Hoja 2 de 6 · Bebidas con Alcohol",
-        3: "Hoja 3 de 6 · Bebidas sin Alcohol",
-        4: "Hoja 4 de 6 · Comidas",
-        5: "Hoja 5 de 6 · Combos",
-        6: "Hoja 6 de 6 · Otros"
-      };
-
-      const sheets = document.querySelectorAll(".sheet");
-      const indicator = document.getElementById("pageIndicator");
-
-      function showPage(pageNum, pushHash) {
-        const num = Number(pageNum);
-        if (!titles[num]) return;
-
-        sheets.forEach((sheet) => {
-          sheet.classList.toggle("active", sheet.id === "hoja-" + num);
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            updateBarStatus();
+            setInterval(updateBarStatus, 60000);
         });
 
-        indicator.textContent = titles[num];
+        // Indicador dinámico Abierto / Cerrado adaptado a horarios de Bar
+        function updateBarStatus() {
+            const now = new Date();
+            const day = now.getDay(); // 0 = Dom, 1 = Lun, 2 = Mar, 3 = Mié, 4 = Jue, 5 = Vie, 6 = Sáb
+            const minutes = now.getHours() * 60 + now.getMinutes();
 
-        if (pushHash) {
-          const targetHash = "#hoja-" + num;
-          if (window.location.hash !== targetHash) {
-            history.pushState(null, "", targetHash);
-          }
+            let isOpen = false;
+            let statusLabel = "Cerrado ahora • Abrimos Mar a Sáb 18:00 hs";
+
+            // Martes (2) a Jueves (4): 18:00 (1080) a 01:00 del día siguiente (60)
+            if ([2, 3, 4].includes(day) && minutes >= 1080) {
+                isOpen = true;
+                statusLabel = "Abierto ahora • Hasta la 01:00 hs";
+            } else if ([3, 4, 5].includes(day) && minutes < 60) {
+                isOpen = true;
+                statusLabel = "Abierto ahora • Hasta la 01:00 hs";
+            }
+            // Viernes (5) y Sábados (6): 18:00 (1080) a 03:00 del día siguiente (180)
+            else if ([5, 6].includes(day) && minutes >= 1080) {
+                isOpen = true;
+                statusLabel = "Abierto ahora • Hasta las 03:00 hs";
+            } else if ([6, 0].includes(day) && minutes < 180) {
+                isOpen = true;
+                statusLabel = "Abierto ahora • Hasta las 03:00 hs";
+            }
+
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+
+            if (isOpen) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot";
+                text.textContent = statusLabel;
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-rose-400";
+                text.textContent = statusLabel;
+            }
         }
 
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      }
+        // Muestra un aviso limpio al pulsar cualquier botón de ejemplo sin enlaces externos
+        function handleExampleAction(actionName) {
+            showToast(`Botón de ejemplo: "${actionName}" (sin enlace externo)`);
+        }
 
-      document.addEventListener("click", function (event) {
-        const btn = event.target.closest("[data-go]");
-        if (!btn) return;
-        showPage(btn.getAttribute("data-go"), true);
-      });
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+            }, 2800);
+        }
 
-      window.addEventListener("hashchange", function () {
-        const match = window.location.hash.match(/^#hoja-(\d)$/);
-        showPage(match ? Number(match[1]) : 1, false);
-      });
+        // Modal de Configuración y Generador QR
+        function openConfigModal() {
+            document.getElementById('input-qr-url').value = barDemoData.qrTargetUrl;
+            document.getElementById('input-tagline').value = barDemoData.tagline;
+            document.getElementById('input-address').value = barDemoData.address;
 
-      const initialMatch = window.location.hash.match(/^#hoja-(\d)$/);
-      if (initialMatch) {
-        showPage(Number(initialMatch[1]), false);
-      }
-    })();
-  </script>
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderQRCode(barDemoData.qrTargetUrl);
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderQRCode(url) {
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: url || "https://bestprintsf-bar.github.io/Prueba-Bar/",
+                width: 160,
+                height: 160,
+                colorDark: "#1c1917",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function applyConfig() {
+            barDemoData.qrTargetUrl = document.getElementById('input-qr-url').value.trim() || barDemoData.qrTargetUrl;
+            barDemoData.tagline = document.getElementById('input-tagline').value.trim() || barDemoData.tagline;
+            barDemoData.address = document.getElementById('input-address').value.trim() || barDemoData.address;
+
+            document.getElementById('display-tagline').textContent = barDemoData.tagline;
+            document.getElementById('display-address').textContent = barDemoData.address;
+            renderQRCode(barDemoData.qrTargetUrl);
+            showToast('Vista previa y QR de ejemplo actualizados');
+        }
+
+        function downloadQRImage() {
+            const canvas = document.querySelector('#qrcode-container canvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = 'QR_Bar_Ejemplo.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Imagen QR de ejemplo descargada');
+        }
+    </script>
 </body>
 </html>
